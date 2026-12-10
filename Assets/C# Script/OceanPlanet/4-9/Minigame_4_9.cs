@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Minigame_4_9 : MiniGameBase
@@ -64,6 +65,10 @@ public class Minigame_4_9 : MiniGameBase
     protected override string MinigameExplain =>
         "정확히 올라오는 물공기를 다트로 맞혀 터뜨리세요.";
 
+    private readonly List<BubbleUp> bubbleBag =
+        new List<BubbleUp>();
+
+    private BubbleUp lastSelectedBubble;
     private bool isDartOnCooldown;
 
     private void Update()
@@ -96,13 +101,11 @@ public class Minigame_4_9 : MiniGameBase
             return;
         }
 
-        int bubbleIndex = Random.Range(
-            0,
-            bubblePrefabs.Length
-        );
-
         BubbleUp selectedBubblePrefab =
-            bubblePrefabs[bubbleIndex];
+            GetNextBubblePrefab();
+
+        if (selectedBubblePrefab == null)
+        {  return; }
 
         BubbleUp bubble = Instantiate(
             selectedBubblePrefab,
@@ -116,6 +119,103 @@ public class Minigame_4_9 : MiniGameBase
             bubbleTravelDuration,
             bubbleDestroyY
         );
+    }
+
+    private BubbleUp GetNextBubblePrefab()
+    {
+        if (bubbleBag.Count == 0)
+        {
+            RefillBubbleBag();
+        }
+
+        if (bubbleBag.Count == 0)
+        {
+            return null;
+        }
+
+        BubbleUp selectedBubble =
+            bubbleBag[0];
+
+        bubbleBag.RemoveAt(0);
+        lastSelectedBubble = selectedBubble;
+
+        return selectedBubble;
+    }
+
+    private void RefillBubbleBag()
+    {
+        bubbleBag.Clear();
+
+        for (int i = 0;
+             i < bubblePrefabs.Length;
+             i++)
+        {
+            BubbleUp bubblePrefab =
+                bubblePrefabs[i];
+
+            if (bubblePrefab != null)
+            {
+                bubbleBag.Add(bubblePrefab);
+            }
+        }
+
+        ShuffleBubbleBag();
+        PreventConsecutiveBubble();
+    }
+
+    private void ShuffleBubbleBag()
+    {
+        for (int i = bubbleBag.Count - 1;
+             i > 0;
+             i--)
+        {
+            int randomIndex =
+                Random.Range(0, i + 1);
+
+            BubbleUp temporary =
+                bubbleBag[i];
+
+            bubbleBag[i] =
+                bubbleBag[randomIndex];
+
+            bubbleBag[randomIndex] =
+                temporary;
+        }
+    }
+
+    private void PreventConsecutiveBubble()
+    {
+        if (bubbleBag.Count <= 1 ||
+            lastSelectedBubble == null)
+        {
+            return;
+        }
+
+        if (bubbleBag[0] != lastSelectedBubble)
+        {
+            return;
+        }
+
+        for (int i = 1;
+             i < bubbleBag.Count;
+             i++)
+        {
+            if (bubbleBag[i] == lastSelectedBubble)
+            {
+                continue;
+            }
+
+            BubbleUp temporary =
+                bubbleBag[0];
+
+            bubbleBag[0] =
+                bubbleBag[i];
+
+            bubbleBag[i] =
+                temporary;
+
+            return;
+        }
     }
 
     public void OnPlayerInput()
@@ -136,7 +236,8 @@ public class Minigame_4_9 : MiniGameBase
 
     private void ThrowDart()
     {
-        if (dartPrefab == null || dartSpawnPoint == null)
+        if (dartPrefab == null ||
+            dartSpawnPoint == null)
         {
             Debug.LogWarning(
                 "[Minigame_4_9] Dart 관련 오브젝트가 연결되지 않았습니다."
@@ -191,5 +292,7 @@ public class Minigame_4_9 : MiniGameBase
     private void OnDisable()
     {
         isDartOnCooldown = false;
+        bubbleBag.Clear();
+        lastSelectedBubble = null;
     }
 }
