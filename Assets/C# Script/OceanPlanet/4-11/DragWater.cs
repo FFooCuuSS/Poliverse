@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 [RequireComponent(typeof(Collider2D))]
 public class DragWater : MonoBehaviour
@@ -29,10 +27,13 @@ public class DragWater : MonoBehaviour
         }
 
         Vector3 mousePosition =
-            mainCamera.ScreenToWorldPoint(Input.mousePosition);
+            mainCamera.ScreenToWorldPoint(
+                Input.mousePosition
+            );
 
         dragOffsetY =
-            transform.position.y - mousePosition.y;
+            transform.position.y -
+            mousePosition.y;
     }
 
     private void OnMouseDrag()
@@ -43,21 +44,31 @@ public class DragWater : MonoBehaviour
         }
 
         Vector3 mousePosition =
-            mainCamera.ScreenToWorldPoint(Input.mousePosition);
+            mainCamera.ScreenToWorldPoint(
+                Input.mousePosition
+            );
 
         float nextY =
-            mousePosition.y + dragOffsetY;
+            mousePosition.y +
+            dragOffsetY;
 
-        nextY = Mathf.Clamp(nextY, minY, maxY);
+        nextY =
+            Mathf.Clamp(
+                nextY,
+                minY,
+                maxY
+            );
 
-        transform.position = new Vector3(
-            fixedX,
-            nextY,
-            transform.position.z
-        );
+        transform.position =
+            new Vector3(
+                fixedX,
+                nextY,
+                transform.position.z
+            );
     }
 
-    private void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(
+        Collider2D other)
     {
         Graffiti graffiti =
             other.GetComponentInParent<Graffiti>();
@@ -68,7 +79,8 @@ public class DragWater : MonoBehaviour
         }
     }
 
-    private void OnTriggerExit2D(Collider2D other)
+    private void OnTriggerExit2D(
+        Collider2D other)
     {
         Graffiti graffiti =
             other.GetComponentInParent<Graffiti>();

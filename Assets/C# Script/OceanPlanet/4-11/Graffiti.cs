@@ -1,22 +1,14 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class Graffiti : MonoBehaviour
 {
     [Header("Cleaning")]
     [SerializeField]
-    private float requiredCleaningTime = 1.5f;
+    private float requiredCleaningTime = 0.8f;
 
-    [SerializeField]
-    private float judgementWindow = 0.35f;
-
-    [Header("Judgement")]
+    [Header("Score")]
     [SerializeField]
     private Minigame_4_11 minigame;
-
-    [SerializeField]
-    private Transform judgementLine;
 
     private SpriteRenderer[] spriteRenderers;
     private float cleaningTime;
@@ -42,39 +34,27 @@ public class Graffiti : MonoBehaviour
             return;
         }
 
-        bool isInJudgementWindow =
-            IsInJudgementWindow();
-
-        bool isBeingCleaned =
-            waterOverlapCount > 0;
-
-        if (isBeingCleaned)
+        if (waterOverlapCount > 0)
         {
-            cleaningTime += Time.deltaTime;
+            cleaningTime +=
+                Time.deltaTime;
+
             SetAlpha(0.5f);
 
-            if (cleaningTime >= requiredCleaningTime)
+            if (cleaningTime >=
+                requiredCleaningTime)
             {
                 Clean();
-                return;
             }
-        }
-        else
-        {
-            SetAlpha(1f);
+
+            return;
         }
 
-        if (minigame != null)
-        {
-            minigame.SetGraffitiState(
-                this,
-                isInJudgementWindow,
-                isBeingCleaned
-            );
-        }
+        SetAlpha(1f);
     }
 
-    public void SetWaterOverlapping(bool isOverlapping)
+    public void SetWaterOverlapping(
+        bool isOverlapping)
     {
         if (isOverlapping)
         {
@@ -83,29 +63,16 @@ public class Graffiti : MonoBehaviour
         else
         {
             waterOverlapCount =
-                Mathf.Max(0, waterOverlapCount - 1);
+                Mathf.Max(
+                    0,
+                    waterOverlapCount - 1
+                );
         }
 
         if (waterOverlapCount > 0)
         {
             SetAlpha(0.5f);
         }
-    }
-
-    private bool IsInJudgementWindow()
-    {
-        if (judgementLine == null)
-        {
-            return false;
-        }
-
-        float distance =
-            Mathf.Abs(
-                transform.position.x -
-                judgementLine.position.x
-            );
-
-        return distance <= judgementWindow;
     }
 
     private void Clean()
@@ -119,13 +86,16 @@ public class Graffiti : MonoBehaviour
 
         if (minigame != null)
         {
-            minigame.RegisterGraffitiCleaned(this);
+            minigame.RegisterGraffitiCleaned(
+                this
+            );
         }
 
         Destroy(gameObject);
     }
 
-    private void SetAlpha(float alpha)
+    private void SetAlpha(
+        float alpha)
     {
         if (spriteRenderers == null)
         {
@@ -136,22 +106,13 @@ public class Graffiti : MonoBehaviour
              i < spriteRenderers.Length;
              i++)
         {
-            SpriteRenderer spriteRenderer =
-                spriteRenderers[i];
-
             Color color =
-                spriteRenderer.color;
+                spriteRenderers[i].color;
 
             color.a = alpha;
-            spriteRenderer.color = color;
-        }
-    }
 
-    private void OnDestroy()
-    {
-        if (minigame != null)
-        {
-            minigame.UnregisterGraffiti(this);
+            spriteRenderers[i].color =
+                color;
         }
     }
 }
