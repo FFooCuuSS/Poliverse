@@ -30,6 +30,7 @@ TagManager:
   - IceCream
   - Target
   - Bomb
+  - Obstacle
   layers:
   - Default
   - TransparentFX
