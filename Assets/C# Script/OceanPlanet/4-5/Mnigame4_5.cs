@@ -11,17 +11,11 @@ public class Minigame4_5 : MiniGameBase
     public GameObject tire1Prefab;   // 패턴 A 타이어 (Show1)
     public GameObject tire2Prefab;   // 패턴 B 타이어 (Show2)
 
-    [Header("Hop")]
-    public Transform landPoint1;
-    public Transform landPoint2;
+    [Header("Points")]
     public Transform tireStart;
-
-    [Header("다음 단계에서 쓸 값 (지금은 안 씀)")]
-    public Transform tireExit;
-    public float flyDuration = 0.6f;
-    public float flyArc = 2f;
-    public float fallDistance = 6f;
-    public float fallDuration = 0.5f;
+    public Transform landPoint1;     // 왼쪽 복어에 닿는 곳
+    public Transform landPoint2;     // 오른쪽 복어에 닿는 곳
+    public Transform tireExit;       // 오른쪽으로 밀려나 사라지는 곳
 
     [Header("Sound")]
     public AudioSource audioSource;
@@ -36,14 +30,17 @@ public class Minigame4_5 : MiniGameBase
         "왼쪽 복어, 오른쪽 복어 순서로 정확한 타이밍에 누르면 성공합니다."
     };
 
-    public override float hitWindowOverride => 0.4f;
+    private const float window = 0.4f;
+    public override float hitWindowOverride => window;
 
-    private readonly Queue<Tire4_5> queue = new Queue<Tire4_5>();
+    private readonly Queue<Tire4_5> judging = new Queue<Tire4_5>();
+    private int clickFrame = -1;
 
     public override void StartGame()
     {
         base.StartGame();
-        queue.Clear();
+        judging.Clear();
+        clickFrame = -1;
     }
 
     public override void OnRhythmEvent(string action)
@@ -57,47 +54,58 @@ public class Minigame4_5 : MiniGameBase
             case "Show2":
                 SpawnTire(tire2Prefab);
                 break;
-
-            case "Move":
-                HopToRight();
-                break;
         }
     }
 
     private void SpawnTire(GameObject prefab)
     {
-        if (prefab == null || tireStart == null || landPoint1 == null) return;
+        if (prefab == null || tireStart == null || landPoint1 == null || landPoint2 == null || tireExit == null) return;
 
         var go = Instantiate(prefab, tireStart.position, Quaternion.identity);
         var t = go.GetComponent<Tire4_5>();
         if (t == null) return;
 
-        queue.Enqueue(t);
-        t.NextHop(landPoint1.position);
-    }
-    private void HopToRight()
-    {
-        if (landPoint2 == null) return;
-
-        foreach (var t in queue)
-        {
-            if (t == null || t.HopCount != 1) continue;
-
-            t.NextHop(landPoint2.position);
-            return;
-        }
+        t.Init(landPoint1.position, landPoint2.position, tireExit.position);
+        judging.Enqueue(t);
     }
 
     public void OnFishClicked(Fish4_5 fish)
     {
         if (IsInputLocked) return;
+        if (clickFrame == Time.frameCount) return;
+        clickFrame = Time.frameCount;
 
         fish.Puff();
         if (audioSource != null && sfxFish != null) audioSource.PlayOneShot(sfxFish);
+
+        if (judging.Count == 0) return;
+
+        // 지금 타이어가 기다리는 쪽 복어만 판정을 요청한다
+        Tire4_5 t = judging.Peek();
+        if (t.Failed) return;
+        if (fish.isLeft != t.WaitingForLeft) return;
+        if (AudioSettings.dspTime < t.NextNodeDsp - window) return;
+
+        OnPlayerInput(fish.isLeft ? "Input" : "Tap");
+    }
+
+    public override void OnJudgement(JudgementResult judgement)
+    {
+        base.OnJudgement(judgement);
+
+        if (judging.Count == 0) return;
+
+        Tire4_5 t = judging.Peek();
+        bool success = judgement != JudgementResult.Miss;
+        t.Judged(success);
+
+        if (success && audioSource != null && sfxBounce != null) audioSource.PlayOneShot(sfxBounce);
+        if (t.Done) judging.Dequeue();
     }
 
     private void Update()
     {
+        DebugRestart();
         if (!Input.GetMouseButtonDown(0)) return;
 
         Vector2 p = Camera.main.ScreenToWorldPoint(Input.mousePosition);
@@ -111,4 +119,11 @@ public class Minigame4_5 : MiniGameBase
             return;
         }
     }
+
+    // ===== 디버깅용 리스타트 (나중에 주석 처리) =====
+    private void DebugRestart()
+    {
+        if (Input.GetKeyDown(KeyCode.R)) UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+    }
+    // ============================================
 }
