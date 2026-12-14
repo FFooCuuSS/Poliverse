@@ -97,8 +97,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3dbe804e26c4284d84f01092ef93c1c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hop1Duration: 0.5
-  hop1Arc: 1
-  hop2Duration: 0.5
-  hop2Arc: 1
+  approachTime: 1
+  fishInterval: 2
+  exitTime: 0.8
+  apexHeight: 1.5
+  fallRatio: 0.5
+  killDepth: 12
   spinSpeed: 30
