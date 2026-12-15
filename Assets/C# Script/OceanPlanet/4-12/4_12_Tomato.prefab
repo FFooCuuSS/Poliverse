@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3836076075264506678}
   - component: {fileID: 7671726548892984508}
+  - component: {fileID: 8650143617353495209}
   m_Layer: 0
   m_Name: 4_12_Tomato
   m_TagString: Untagged
@@ -84,3 +85,16 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &8650143617353495209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219431820806405473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60c9de72b147e9944a06f18ee10f567d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 7671726548892984508}

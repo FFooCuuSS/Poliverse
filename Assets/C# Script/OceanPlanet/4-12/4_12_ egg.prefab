@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1260079931673720732}
   - component: {fileID: 8130805799308476211}
+  - component: {fileID: -6830121428882994379}
   m_Layer: 0
   m_Name: 4_12_ egg
   m_TagString: Untagged
@@ -84,3 +85,16 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &-6830121428882994379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1368472743895542227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60c9de72b147e9944a06f18ee10f567d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 8130805799308476211}
