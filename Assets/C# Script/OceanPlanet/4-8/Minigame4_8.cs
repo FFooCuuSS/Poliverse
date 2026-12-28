@@ -2,6 +2,10 @@ using UnityEngine;
 
 public class Minigame4_8 : MiniGameBase
 {
+    [Header("Idle (대기 포즈)")]
+    public Sprite opponentIdle;
+    public Sprite playerIdle;
+
     [Header("Opponent")]
     public SpriteRenderer opponentRenderer;
     public Sprite[] opponentPoses;
@@ -43,12 +47,7 @@ public class Minigame4_8 : MiniGameBase
         nextInputTime = 0f;
         failing = false;
 
-        if (opponentPoses.Length > 0) opponentRenderer.sprite = opponentPoses[0];
-        if (playerPoses.Length > 0)
-        {
-            currentPose = playerPoses[0];
-            playerRenderer.sprite = currentPose;
-        }
+        ShowIdle();
     }
 
     public override void OnRhythmEvent(string action)
@@ -63,6 +62,7 @@ public class Minigame4_8 : MiniGameBase
             case "Reset":
                 oppIndex = 0;
                 playerIndex = 0;
+                ShowIdle();
                 break;
         }
     }
@@ -118,5 +118,13 @@ public class Minigame4_8 : MiniGameBase
     {
         failing = false;
         playerRenderer.sprite = currentPose;
+    }
+
+    private void ShowIdle()
+    {
+        failing = false;
+        currentPose = playerIdle;
+        opponentRenderer.sprite = opponentIdle;
+        playerRenderer.sprite = playerIdle;
     }
 }
